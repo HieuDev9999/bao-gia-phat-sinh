@@ -1,0 +1,9 @@
+{
+  "name": "bao-gia-phat-sinh",
+  "version": "1.0.0",
+  "description": "Báo giá, đếm vòng sửa, phiếu phát sinh và tiền khách còn phải trả, cho người làm sáng tạo tự do. Chạy trong trình duyệt, không cần tài khoản.",
+  "license": "MIT",
+  "private": true,
+  "scripts": { "test": "node --test", "build": "node build.mjs" },
+  "devDependencies": { "jsdom": "^31.3.0", "jsqr": "^1.4.0" }
+}

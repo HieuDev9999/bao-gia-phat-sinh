@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Báo giá Phát sinh: báo giá, đếm vòng sửa, tính tiền phát sinh</title>
+<meta name="description" content="Lập báo giá cho việc dựng video, thiết kế, làm web. Đếm vòng sửa, biến yêu cầu ngoài phạm vi thành phát sinh có giá và tin nhắn xin duyệt, theo dõi tiền khách còn phải trả. Chạy ngay trên máy, không cần tài khoản.">
+<meta name="theme-color" content="#35493f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23e6f1e6'/%3E%3Cg fill='none' stroke='%230e4633' stroke-width='1.6'%3E%3Cellipse cx='16' cy='16' rx='12' ry='5'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='5' transform='rotate(45 16 16)'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='5' transform='rotate(90 16 16)'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='5' transform='rotate(135 16 16)'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23a81f1b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#sheet">Tới tờ báo giá</a>
+<header class="bar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3"><ellipse cx="16" cy="16" rx="14" ry="5.5"/><ellipse cx="16" cy="16" rx="14" ry="5.5" transform="rotate(45 16 16)"/><ellipse cx="16" cy="16" rx="14" ry="5.5" transform="rotate(90 16 16)"/><ellipse cx="16" cy="16" rx="14" ry="5.5" transform="rotate(135 16 16)"/></g></svg>
+    <h1>Báo giá Phát sinh</h1>
+  </div>
+  <nav class="bar-nav" aria-label="Công cụ">
+    <button type="button" class="btn quiet" id="openBook"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6.5V16h14V6.5M2 3.5h16v3H2zM8 10h4"/></svg><span>Sổ báo giá</span> <b id="bookCount" class="count">0</b></button>
+    <button type="button" class="btn quiet" id="openBank" aria-label="Thông tin của bạn"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 8 10 3.5 17.5 8zM4.5 8v6M8.2 8v6M11.8 8v6M15.5 8v6M2.5 16.5h15"/></svg><span>Thông tin của bạn</span></button>
+    <button type="button" class="btn solid" id="openNew" aria-label="Tạo báo giá"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg><span>Tạo<span class="more"> báo giá</span></span></button>
+  </nav>
+</header>
+<div class="notice" id="notice" hidden><p>Đang mở <strong>dữ liệu mẫu</strong>, mọi tên và số đều là bịa.</p><button type="button" class="link" id="clearSample">Xóa mẫu, bắt đầu thật</button></div>
+<div class="notice warn" id="storeWarn" role="status" hidden><p>Trình duyệt không cho lưu trên máy này. Mở Sổ báo giá và bấm Sao lưu trước khi đóng trang.</p></div>
+<noscript><p class="notice warn">Công cụ này cần JavaScript để tính tiền. Hãy bật JavaScript rồi tải lại trang.</p></noscript>
+
+<main class="desk">
+  <article class="sheet" id="sheet" aria-label="Tờ báo giá" tabindex="-1"></article>
+  <aside class="side" id="side" aria-label="Theo dõi công việc và tiền">
+    <section class="owed" id="owed" aria-label="Tiền của báo giá này"></section>
+    <section class="block" id="extrasBlock"></section>
+    <section class="block" id="duesBlock"></section>
+    <section class="block" id="roundsBlock"></section>
+    <section class="block tail" id="tailBlock"></section>
+  </aside>
+</main>
+
+<div class="dock" id="dock"></div>
+
+<dialog class="dlg book" id="dlgBook" aria-labelledby="hBook"><div class="dlg-in" id="bookIn">
+  <header class="dlg-head"><h2 id="hBook">Sổ báo giá</h2><button type="button" class="icon-btn" data-close aria-label="Đóng sổ"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
+  <p class="book-sum" id="bookSum"></p>
+  <label class="fld"><span>Tìm theo số, dự án hoặc khách</span><input type="search" id="bookSearch" autocomplete="off" placeholder="Gõ không dấu cũng được"></label>
+  <ul class="book-list" id="bookList"></ul>
+  <footer class="book-foot">
+    <p class="err" id="bookErr" role="alert" hidden></p>
+    <div class="row"><button type="button" class="btn line" id="backup">Sao lưu</button><button type="button" class="btn line" id="restoreBtn">Khôi phục</button><button type="button" class="btn line" id="csv">Tải bảng CSV</button></div>
+    <input type="file" id="restoreFile" accept=".json,application/json" hidden aria-label="Chọn file sao lưu">
+    <p class="hint">Dữ liệu chỉ nằm trong trình duyệt này. Xóa lịch sử trình duyệt là mất, nên thỉnh thoảng hãy sao lưu.</p>
+  </footer>
+</div></dialog>
+
+<dialog class="dlg" id="dlgBank" aria-labelledby="hBank"><form class="dlg-in" id="bankForm" novalidate>
+  <header class="dlg-head"><h2 id="hBank">Thông tin của bạn</h2><button type="button" class="icon-btn" data-close aria-label="Đóng"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
+  <p class="hint">In trên mọi báo giá và dùng để tạo mã VietQR ngay trên máy.</p>
+  <label class="fld"><span>Tên bạn hoặc xưởng</span><input id="pName" maxlength="160" autocomplete="organization"></label>
+  <label class="fld"><span>Liên hệ in trên báo giá</span><input id="pContact" maxlength="200" placeholder="Số điện thoại hoặc email"></label>
+  <div class="two"><label class="fld"><span>Ngân hàng</span><select id="pBank"></select></label>
+  <label class="fld"><span>Số tài khoản</span><input id="pAcc" inputmode="numeric" maxlength="24" autocomplete="off" aria-describedby="bankErr"></label></div>
+  <label class="fld"><span>Chủ tài khoản</span><input id="pOwner" maxlength="120" autocomplete="off" placeholder="Viết hoa không dấu như trên ứng dụng ngân hàng"></label>
+  <label class="check"><input type="checkbox" id="pNam"><span>Đọc số tiền kiểu miền Nam: “lẻ”, “ngàn” thay cho “linh”, “nghìn”</span></label>
+  <p class="err" id="bankErr" role="alert" hidden></p>
+  <footer class="dlg-foot"><button type="submit" class="btn ink">Lưu thông tin</button></footer>
+</form></dialog>
+
+<dialog class="dlg" id="dlgNew" aria-labelledby="hNew"><div class="dlg-in">
+  <header class="dlg-head"><h2 id="hNew">Tạo báo giá mới</h2><button type="button" class="icon-btn" data-close aria-label="Đóng"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
+  <p class="hint">Chọn loại việc để có sẵn hạng mục. Giá trong mẫu chỉ là ví dụ, hãy sửa theo giá của bạn.</p>
+  <ul class="tpl" id="tplList"></ul>
+</div></dialog>
+
+<dialog class="dlg" id="dlgAsk" aria-labelledby="hAsk"><form class="dlg-in" id="askForm" novalidate>
+  <header class="dlg-head"><h2 id="hAsk">Khách yêu cầu gì?</h2><button type="button" class="icon-btn" data-close aria-label="Đóng"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
+  <label class="fld"><span>Nội dung khách muốn làm</span><textarea id="askText" rows="3" maxlength="1000" placeholder="Ví dụ: đổi nhạc nền, cắt bớt cảnh mở đầu"></textarea></label>
+  <fieldset class="seg" id="askKind"><legend>Loại yêu cầu</legend><div class="seg-row">
+    <label><input type="radio" name="kind" value="vong" checked><span>Sửa phần đã báo giá</span></label>
+    <label><input type="radio" name="kind" value="ngoai"><span>Việc mới, chưa có trong báo giá</span></label></div></fieldset>
+  <p class="ask-note" id="askNote" aria-live="polite"></p>
+  <div class="two"><label class="fld"><span>Ngày khách nhắn</span><input type="date" id="askDate"></label>
+  <label class="fld" id="askPriceBox"><span>Giá phát sinh (đồng)</span><input id="askPrice" inputmode="numeric" autocomplete="off" placeholder="500.000 hoặc 500k"></label></div>
+  <p class="err" id="askErr" role="alert" hidden></p>
+  <footer class="dlg-foot"><button type="submit" class="btn ink" id="askSave">Ghi vòng sửa</button></footer>
+</form></dialog>
+
+<dialog class="dlg wide" id="dlgSend" aria-labelledby="hSend"><div class="dlg-in">
+  <header class="dlg-head"><h2 id="hSend">Gửi khách</h2><button type="button" class="icon-btn" data-close aria-label="Đóng"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
+  <p class="ask-note warn" id="sendWarn" hidden></p>
+  <div class="send">
+    <figure class="send-pic" id="sendPic"></figure>
+    <div class="send-txt">
+      <label class="fld"><span>Tin nhắn, sửa trước khi chép nếu cần</span><textarea id="sendText" rows="11"></textarea></label>
+      <button type="button" class="btn ink" id="copyText"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7h9.5v9.5H7zM13 7V3.5H3.5V13H7"/></svg><span>Chép tin nhắn</span></button>
+      <div class="row"><button type="button" class="btn line-ink" id="savePic">Tải ảnh PNG</button><button type="button" class="btn line-ink" id="copyPic">Chép ảnh</button><button type="button" class="btn line-ink" id="sharePic" hidden>Chia sẻ</button></div>
+      <p class="say" id="sendSay" role="status"></p>
+    </div>
+  </div>
+</div></dialog>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div id="print" aria-hidden="true"></div>
+<div id="fx" aria-hidden="true"></div>
+
+<script src="lib/qrcode-generator.js"></script>
+<script src="lib/vietqr.js"></script>
+<script src="lib/motion.js"></script>
+<script src="core.js"></script>
+<script src="guilloche.js"></script>
+<script src="paper.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
