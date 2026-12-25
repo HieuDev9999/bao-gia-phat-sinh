@@ -4,6 +4,12 @@ Công cụ lập báo giá, đếm vòng sửa và tính tiền phát sinh cho n
 
 Khách nhờ "sửa thêm chút xíu" nhiều lần thì rất khó nhớ đã sửa mấy vòng và phần nào chưa tính tiền. Công cụ này ghi lại từng vòng. Khi hết vòng đã gồm, hoặc khi khách nhờ việc mới, bạn có ngay một phiếu phát sinh có giá và một tin nhắn lịch sự để xin duyệt.
 
+![Một báo giá mẫu có vòng sửa và phiếu phát sinh](docs/man-hinh.jpg)
+
+Trên điện thoại:
+
+<img src="docs/dien-thoai.jpg" width="300" alt="Trên điện thoại">
+
 ## Làm được gì
 
 - **Báo giá sửa ngay trên tờ giấy.** Khách hàng, dự án, hạng mục, giảm giá, số vòng sửa đã gồm, giá mỗi vòng thêm, tiền cọc, ngày hiệu lực, điều khoản. Có bốn mẫu: dựng video, quay phim, thiết kế, website. Giá trong mẫu ghi rõ là ví dụ.
